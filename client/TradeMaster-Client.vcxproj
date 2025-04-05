@@ -159,7 +159,7 @@
     <ClInclude Include="src\utils\env\env.example.h" />
     <ClInclude Include="src\utils\env\env.h" />
     <ClInclude Include="src\utils\fonts\Fonts.h" />
-    <ClInclude Include="src\utils\layout\ControlCenterer.h" />
+    <ClInclude Include="src\utils\layout\CenterView.h" />
     <ClInclude Include="src\utils\layout\ThemeUI.h" />
   </ItemGroup>
   <ItemGroup>

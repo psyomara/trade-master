@@ -2,7 +2,7 @@
 #include <imgui.h>
 #include <chrono>
 #include <string>
-#include "../BaseRenderer.h"
+#include "../../common/BaseRenderer.h"
 #include "../../utils/layout/ThemeUI.h"
 #include "../../network/WebSocketHandler.h"
 #include <implot.h>

@@ -8,11 +8,11 @@
 #include "./BaseRenderer.h"
 #include "../network/WebSocketHandler.h"
 
-#include "AccountManagement/AccountSummary.h"
-#include "AccountManagement/Positions.h"
-#include "Orders/OpenOrders.h"
-#include "MarketData/BookSummary.h"
-#include "MarketData/ChartData.h"
+#include "../ui/AccountManagement/AccountSummary.h"
+#include "../ui/AccountManagement/Positions.h"
+#include "../ui/Orders/OpenOrders.h"
+#include "../ui/MarketData/BookSummary.h"
+#include "../ui/MarketData/ChartData.h"
 #include <bitset>
 
 class ControlPanel

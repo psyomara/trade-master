@@ -5,7 +5,7 @@
 #include "glad/glad.h"
 #include "examples/libs/glfw/include/GLFW/glfw3.h"
 #include "../network/WebSocketHandler.h"
-#include "../ui/ControlPanel.h"
+#include "../common/ControlPanel.h"
 #include "../ui/Misc/Login.h"
 
 class AppLayer {

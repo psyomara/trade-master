@@ -2,7 +2,7 @@
 #include <imgui.h>
 #include <chrono>
 #include <string>
-#include "../BaseRenderer.h"
+#include "../../common/BaseRenderer.h"
 #include "../../utils/layout/ThemeUI.h"
 #include "../../network/WebSocketHandler.h"
 
@@ -34,7 +34,7 @@ private:
         {"Value", "size_currency", 0, NO_COLOR}, // in Base Currency
         {"Avg Price", "average_price", 0, NO_COLOR},
         {"ELP", "estimated_liquidation_price", 0, NO_COLOR},
-        {"PNL", "floating_profit_loss", 0, COLOR},
+        {"PNL", "total_profit_loss", 0, COLOR},
         {"ROI", "$roi", 0, COLOR},
         {"Index Price", "index_price", 0, NO_COLOR},
         // {"Interest Value", "interest_value", 0, NO_COLOR},
@@ -120,7 +120,7 @@ private:
                         double value, term1, term2;
                         if (item["kind"] == "future")
                         {
-                            term1 = item["floating_profit_loss"].get<double>();
+                            term1 = item["total_profit_loss"].get<double>();
                             term2 = item["initial_margin"].get<double>();
                             value = term1 / term2 * 100;
                         }
