@@ -38,13 +38,15 @@ private:
     std::array<int, 4> prev_selection = {0, 0, 0, 0};
 
     int short_ema = 7;
-    int long_ema = 12;
+    int long_ema = 14;
+    int rsi_period = 14;
 
     const char *instruments[2] = {"BTC-PERPETUAL", "ETH-PERPETUAL"};
     const char *strategies[5] = {"EMA Crossover", "Nebula", "RSI", "Mean Reversion", "Volatility Breakout"};
     const char *intervals[12] = {"1", "3", "5", "10", "15", "30", "60", "120", "180", "360", "720", "1D"};
 
     std::array<double, 3> backtest_result = {0.0, 0.0, 0.0}; // initial investment, net profit, CAGR
+    std::vector<double> backtest_investments;
 
     void RunEmaBacktest()
     {
@@ -59,7 +61,7 @@ private:
             EmaCrossoverStrategy strategy(ws_client, short_ema, long_ema, instruments[selected_instrument], intervals[selected_interval], duration_in_days);
             try
             {
-                backtest_result = strategy.RunBacktest();
+                backtest_result = strategy.RunBacktest(backtest_investments);
                 current_state.store(BacktestState::Completed);
             }
             catch (const std::exception &e)
@@ -80,11 +82,11 @@ private:
         if (current_state.load() == BacktestState::Idle || current_state.load() == BacktestState::Completed)
         {
             current_state.store(BacktestState::Running);
-            std::cout << "Running Nebula backtest..." << std::endl;
-            Nebula strategy(ws_client, short_ema, long_ema, instruments[selected_instrument], intervals[selected_interval], duration_in_days);
+            Nebula strategy(ws_client, short_ema, long_ema, instruments[selected_instrument], intervals[selected_interval], 
+                duration_in_days, rsi_period);
             try
             {
-                strategy.RunBacktest();
+                backtest_result = strategy.RunBacktest();
                 current_state.store(BacktestState::Completed);
             }
             catch (const std::exception &e)
@@ -138,13 +140,26 @@ public:
         switch (selected_strategy)
         {
         case 0: // EMA Crossover
+        {
             ImGui::SetNextItemWidth(80);
             ImGui::InputInt("Short EMA", &short_ema);
+            if (ImGui::IsItemHovered())
+            {
+                ImGui::BeginTooltip();
+                ImGui::Text(("Over interval: " + std::string(intervals[selected_interval]) + " min x " + std::to_string(short_ema)).c_str());
+                ImGui::EndTooltip();
+            }
             if (short_ema < 1)
                 short_ema = 1;
 
             ImGui::SetNextItemWidth(80);
             ImGui::InputInt("Long EMA", &long_ema);
+            if (ImGui::IsItemHovered())
+            {
+                ImGui::BeginTooltip();
+                ImGui::Text(("Over interval: " + std::string(intervals[selected_interval]) + " min x " + std::to_string(long_ema)).c_str());
+                ImGui::EndTooltip();
+            }
             if (long_ema < 1)
                 long_ema = 1;
 
@@ -199,6 +214,94 @@ public:
                 break;
             }
             break;
+        }
+        break;
+        case 1: // Nebula
+        {
+            ImGui::SetNextItemWidth(80);
+            ImGui::InputInt("Short EMA", &short_ema);
+            if (ImGui::IsItemHovered())
+            {
+                ImGui::BeginTooltip();
+                ImGui::Text(("Over interval: " + std::string(intervals[selected_interval]) + " min x " + std::to_string(short_ema)).c_str());
+                ImGui::EndTooltip();
+            }
+            if (short_ema < 1)
+                short_ema = 1;
+
+            ImGui::SetNextItemWidth(80);
+            ImGui::InputInt("Long EMA", &long_ema);
+            if (ImGui::IsItemHovered())
+            {
+                ImGui::BeginTooltip();
+                ImGui::Text(("Over interval: " + std::string(intervals[selected_interval]) + " min x " + std::to_string(long_ema)).c_str());
+                ImGui::EndTooltip();
+            }
+            if (long_ema < 2)
+                long_ema = 2;
+
+            if (long_ema <= short_ema)
+                long_ema = short_ema + 1;
+
+            ImGui::SetNextItemWidth(80);
+            ImGui::InputInt("RSI Period", &rsi_period);
+            if (ImGui::IsItemHovered())
+            {
+                ImGui::BeginTooltip();
+                ImGui::Text(("Over interval: " + std::string(intervals[selected_interval]) + " min x " + std::to_string(rsi_period)).c_str());
+                ImGui::EndTooltip();
+            }
+
+            ImGui::Dummy(ImVec2(0.0f, 5.0f));
+            if (state != BacktestState::Running)
+            {
+                if (ImGui::Button("Start Backtest", ImVec2(150, 0)))
+                {
+                    RunNebulaBacktest();
+                }
+            }
+
+            switch (state)
+            {
+            case BacktestState::Running:
+                ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.0f, 1.0f), "Backtest is running...");
+                break;
+            case BacktestState::Completed:
+            {
+                ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "Backtest completed successfully!");
+                ImGui::Separator();
+                ImGui::Text("Net Profit:");
+                ImVec4 health_color;
+                if (backtest_result[1] > 0.0)
+                    health_color = ImVec4(0.000f, 1.000f, 0.441f, 1.000f);
+                else
+                    health_color = ImVec4(0.853f, 0.050f, 0.310f, 1.000f);
+
+                ImGui::PushStyleColor(ImGuiCol_PlotHistogram, health_color);
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0, 0, 0, 1));
+                ImGui::ProgressBar(static_cast<float>(1),
+                                   ImVec2(-1, 0),
+                                   std::to_string(backtest_result[1]).c_str());
+                ImGui::PopStyleColor(2);
+
+                ImGui::Text("CAGR:");
+                ImGui::PushStyleColor(ImGuiCol_PlotHistogram, health_color);
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0, 0, 0, 1));
+                ImGui::ProgressBar(static_cast<float>(1),
+                                   ImVec2(-1, 0),
+                                   std::to_string(backtest_result[2]).c_str());
+                ImGui::PopStyleColor(2);
+            }
+            break;
+            case BacktestState::Error:
+                ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "An error occurred during backtesting.");
+                break;
+            default:
+                break;
+            }
+            break;
+        }
+        break;
         default:
             ImGui::Spacing();
             ImGui::Text("Work in progress...");

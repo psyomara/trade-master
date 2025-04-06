@@ -31,7 +31,7 @@ private:
             throw std::runtime_error("Error calculating EMA");
         }
 
-        return std::vector<double>(ema.begin() + outBegIdx, ema.begin() + outBegIdx + outNBElement);
+        return ema;
     }
 
 public:
@@ -39,7 +39,7 @@ public:
         : ws_client(ws_client), short_ema(short_ema), long_ema(long_ema), selected_instrument(selected_instrument), selected_interval(selected_interval), duration_in_days(duration_in_days)
     {
         TA_Initialize();
-        std::cout << "TA_Lib initialized." << std::endl;
+        std::cout << "\nTA_Lib initialized." << std::endl;
     }
 
     ~EmaCrossoverStrategy()
@@ -47,7 +47,7 @@ public:
         TA_Shutdown();
     }
 
-    std::array<double, 3> RunBacktest()
+    std::array<double, 3> RunBacktest(std::vector<double> &investments)
     {
         std::cout << "\nBacktesting strategy: EMA Crossover" << std::endl;
         std::cout << "Short EMA: " << short_ema << ", Long EMA: " << long_ema << std::endl;
@@ -56,13 +56,12 @@ public:
         nlohmann::json chart_data_json = ws_client.GetBTChartData();
         chart_data = ChartData(chart_data_json, selected_instrument);
 
-        // Check if we have enough data for calculation
         if (chart_data.close.empty())
         {
             throw std::runtime_error("No data available for backtesting");
         }
 
-        if (chart_data.close.size() <= std::max(short_ema, long_ema))
+        if (chart_data.close.size() < std::max(short_ema, long_ema))
         {
             throw std::runtime_error("Insufficient data for selected EMA periods");
         }
@@ -70,51 +69,37 @@ public:
         std::vector<double> ema_short = CalculateEMA(chart_data.close, short_ema);
         std::vector<double> ema_long = CalculateEMA(chart_data.close, long_ema);
 
-        // Ensure the EMA vectors are not empty
         if (ema_short.empty() || ema_long.empty())
         {
             throw std::runtime_error("Failed to calculate EMA values");
         }
 
-        // Create signals vector with proper size
         std::vector<double> signals(chart_data.close.size(), 0.0); // 1 for buy, -1 for sell, 0 for hold
 
-        // Find the starting index after both EMAs are valid
-        size_t start_index = std::max(ema_short.size(), ema_long.size());
-        if (start_index >= chart_data.close.size())
-        {
-            start_index = chart_data.close.size() - 1;
-        }
+        size_t start_index = std::max(short_ema, long_ema);
 
-        // Make sure we don't try to access ema_short[i-1] or ema_long[i-1] when i is 0
-        for (size_t i = 1; i < std::min(ema_short.size(), ema_long.size()); ++i)
+        for (size_t i = start_index; i < chart_data.close.size(); ++i)
         {
             if (ema_short[i] > ema_long[i] && ema_short[i - 1] <= ema_long[i - 1])
             {
-                signals[i] = 1.0; // Buy signal
+                signals[i] = 1.0;
             }
             else if (ema_short[i] < ema_long[i] && ema_short[i - 1] >= ema_long[i - 1])
             {
-                signals[i] = -1.0; // Sell signal
+                signals[i] = -1.0;
             }
         }
 
-        // Calculate performance metrics, assume we start with 1000 USD
-        double initial_investment = 1000.0;
+        double initial_investment = 100.0;
         double current_investment = initial_investment;
-
         double shares = 0.0;
-        for (size_t i = 0; i < signals.size(); ++i)
-        {
-            // Make sure we don't go out of bounds on chart_data.close
-            if (i >= chart_data.close.size())
-            {
-                break;
-            }
 
+        investments.resize(chart_data.close.size());
+
+        for (size_t i = 0; i < chart_data.close.size(); ++i)
+        {
             if (signals[i] == 1.0) // Buy signal
             {
-                // Avoid division by zero
                 if (chart_data.close[i] > 0)
                 {
                     shares = current_investment / chart_data.close[i];
@@ -126,14 +111,11 @@ public:
                 current_investment = shares * chart_data.close[i];
                 shares = 0.0;
             }
+            investments[i] = current_investment + shares * chart_data.close[i];
         }
+        current_investment = shares * chart_data.close.back() + current_investment;
+        shares = 0.0;
 
-        // Final position value
-        if (shares > 0.0 && !chart_data.close.empty()) // If we still hold shares, calculate their value
-        {
-            current_investment = shares * chart_data.close.back();
-            shares = 0.0;
-        }
         double cagr = std::pow((current_investment / initial_investment), (360.0 / duration_in_days)) - 1.0;
         cagr *= 100.0;
 

@@ -146,6 +146,7 @@
   <ItemGroup>
     <ClInclude Include="src\app\AppLayer.h" />
     <ClInclude Include="src\backtesting\EmaCrossover.h" />
+    <ClInclude Include="src\backtesting\Nebula.h" />
     <ClInclude Include="src\common\BaseRenderer.h" />
     <ClInclude Include="src\common\ChartDataStruct.h" />
     <ClInclude Include="src\common\ControlPanel.h" />
