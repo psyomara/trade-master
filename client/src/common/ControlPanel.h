@@ -13,6 +13,7 @@
 #include "../ui/Orders/OpenOrders.h"
 #include "../ui/MarketData/BookSummary.h"
 #include "../ui/MarketData/ChartData.h"
+#include "../ui/MarketData/BackTesting.h"
 #include <bitset>
 
 class ControlPanel
@@ -24,6 +25,7 @@ public:
     {
         renderers.push_back(std::make_unique<BookSummaryRenderer>(ws_client));
         renderers.push_back(std::make_unique<ChartDataRenderer>(ws_client));
+        renderers.push_back(std::make_unique<BackTestingRenderer>(ws_client));
         renderers.push_back(std::make_unique<AccountSummaryRenderer>(ws_client));
         renderers.push_back(std::make_unique<PositionsRenderer>(ws_client));
         renderers.push_back(std::make_unique<OpenOrdersRenderer>(ws_client));
@@ -96,6 +98,6 @@ public:
 private:
     std::vector<std::unique_ptr<BaseRenderer>> renderers;
     WebSocketHandler &ws_client;
-    std::array<int, 2> demarcation = {0, 2}; // 0 - Market Data, 1 - Account Management
+    std::array<int, 2> demarcation = {0, 3}; // 0 - Market Data, 1 - Account Management
     std::array<std::string, 2> demarcationNames = {"Market Data", "Account Management"};
 };

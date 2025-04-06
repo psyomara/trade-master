@@ -84,6 +84,18 @@ public:
         return m_chart_data;
     }
 
+    void FetchBTChartData(const std::string &instrument, const time_t &start_timestamp, const time_t &end_timestamp, const std::string &resolution);
+    nlohmann::json GetBTChartData()
+    {
+        std::lock_guard<std::mutex> lock(m_bt_chart_data_mutex);
+        return m_bt_chart_data;
+    }
+
+    bool IsBTChartDataReady() const
+    {
+        return m_bt_chart_data_ready.load();
+    }
+
     // Getters and setters
     void SetUserId(const std::string &id) { user_id = id; }
     std::string GetUserId() const { return user_id; }
@@ -150,6 +162,12 @@ private:
     mutable std::mutex m_chart_data_mutex;
     nlohmann::json m_chart_data;
     std::chrono::system_clock::time_point m_chart_data_req_time;
+
+    mutable std::mutex m_bt_chart_data_mutex;
+    nlohmann::json m_bt_chart_data;
+    std::chrono::system_clock::time_point m_bt_chart_data_req_time;
+    mutable std::mutex m_bt_chart_data_ready_mutex;
+    std::atomic<bool> m_bt_chart_data_ready{false};
 
     // Message handling
     std::unordered_map<std::string, std::function<void(const nlohmann::json &)>> message_handlers;

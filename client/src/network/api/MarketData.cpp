@@ -49,3 +49,28 @@ void WebSocketHandler::FetchChartData(const std::string &instrument, const time_
                     m_chart_data = result;
                     m_chart_data_req_time = std::chrono::system_clock::now(); });
 }
+
+void WebSocketHandler::FetchBTChartData(const std::string &instrument, const time_t &start_timestamp, const time_t &end_timestamp, const std::string &resolution)
+{
+    // needs to have mutex afaik... will check correctness later, works for now
+    std::lock_guard<std::mutex> lock(m_bt_chart_data_ready_mutex);
+    m_bt_chart_data_ready.store(false, std::memory_order_relaxed);
+
+    if (!authenticated)
+    {
+        std::cerr << "Cannot fetch chart data: not authenticated" << std::endl;
+        return;
+    }
+
+    nlohmann::json params = {
+        {"instrument_name", instrument},
+        {"start_timestamp", start_timestamp},
+        {"end_timestamp", end_timestamp},
+        {"resolution", resolution}};
+
+    SendRequest("public/get_tradingview_chart_data", params, [this](const nlohmann::json &result)
+                {   std::lock_guard<std::mutex> lock(m_bt_chart_data_mutex);
+                    m_bt_chart_data = result;
+                    m_bt_chart_data_req_time = std::chrono::system_clock::now();
+                    m_bt_chart_data_ready.store(true, std::memory_order_relaxed); });
+}

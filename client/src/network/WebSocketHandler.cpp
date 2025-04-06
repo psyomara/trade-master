@@ -49,6 +49,7 @@ void WebSocketHandler::Connect()
 
 void WebSocketHandler::OnMessage(websocketpp::connection_hdl hdl, message_ptr msg)
 {
+    // return; // TODO: Remove this line to enable message handling
     if (!msg || msg->get_payload().empty())
     {
         return;

@@ -22,6 +22,12 @@
     <Filter Include="src\app">
       <UniqueIdentifier>{FDEA2FA9-69CA-AE44-72E2-391BDE4015A6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\backtesting">
+      <UniqueIdentifier>{6B03C539-D78E-32FE-E09F-B5F24CAA8EFE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\common">
+      <UniqueIdentifier>{E5D74254-D18F-84A1-3A97-5DFD266E1F92}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\network">
       <UniqueIdentifier>{C6028F14-32B8-070A-BBAC-01E12761FE0D}</UniqueIdentifier>
     </Filter>
@@ -60,6 +66,18 @@
     <ClInclude Include="src\app\AppLayer.h">
       <Filter>src\app</Filter>
     </ClInclude>
+    <ClInclude Include="src\backtesting\EmaCrossover.h">
+      <Filter>src\backtesting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\common\BaseRenderer.h">
+      <Filter>src\common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\common\ChartDataStruct.h">
+      <Filter>src\common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\common\ControlPanel.h">
+      <Filter>src\common</Filter>
+    </ClInclude>
     <ClInclude Include="src\network\WebSocketHandler.h">
       <Filter>src\network</Filter>
     </ClInclude>
@@ -69,11 +87,8 @@
     <ClInclude Include="src\ui\AccountManagement\Positions.h">
       <Filter>src\ui\AccountManagement</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\BaseRenderer.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="src\ui\ControlPanel.h">
-      <Filter>src\ui</Filter>
+    <ClInclude Include="src\ui\MarketData\BackTesting.h">
+      <Filter>src\ui\MarketData</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\MarketData\BookSummary.h">
       <Filter>src\ui\MarketData</Filter>

@@ -3,52 +3,11 @@
 #include <chrono>
 #include <string>
 #include "../../common/BaseRenderer.h"
+#include "../../common/ChartDataStruct.h"
 #include "../../utils/layout/ThemeUI.h"
 #include "../../network/WebSocketHandler.h"
 #include <implot.h>
 #include <implot_internal.h>
-
-class ChartData
-{
-public:
-    std::vector<double> ticks;
-    std::vector<double> open;
-    std::vector<double> high;
-    std::vector<double> low;
-    std::vector<double> close;
-    std::string instrument;
-
-    uint32_t y_min;
-    uint32_t y_max;
-
-    ChartData() = default;
-    ChartData(const nlohmann::json &data, const std::string &instrument)
-    {
-        this->instrument = instrument;
-        if (data.contains("ticks") && data["ticks"].is_array())
-            ticks = data["ticks"].get<std::vector<double>>();
-        if (data.contains("open") && data["open"].is_array())
-            open = data["open"].get<std::vector<double>>();
-        if (data.contains("high") && data["high"].is_array())
-            high = data["high"].get<std::vector<double>>();
-        if (data.contains("low") && data["low"].is_array())
-            low = data["low"].get<std::vector<double>>();
-        if (data.contains("close") && data["close"].is_array())
-            close = data["close"].get<std::vector<double>>();
-
-        if (low.size() > 0 && high.size() > 0)
-        {
-            y_min = *std::min_element(low.begin(), low.end());
-            y_max = *std::max_element(high.begin(), high.end());
-        }
-
-        if (ticks.size() > 0)
-        {
-            for (auto &tick : ticks)
-                tick /= 1000;
-        }
-    }
-};
 
 class ChartDataRenderer : public BaseRenderer
 {
@@ -160,7 +119,7 @@ private:
             ImPlot::SetupAxesLimits(dates[0], dates[count - 1], chart_data.y_min, chart_data.y_max);
             ImPlot::SetupAxisScale(ImAxis_X1, ImPlotScale_Time);
             ImPlot::SetupAxisLimitsConstraints(ImAxis_X1, dates[0], dates[count - 1]);
-            ImPlot::SetupAxisZoomConstraints(ImAxis_X1, 60 * 60 * 24, static_cast<double>(dates[count - 1] - dates[0]));
+            ImPlot::SetupAxisZoomConstraints(ImAxis_X1, 1 * 60 * 24, static_cast<double>(dates[count - 1] - dates[0]));
             ImPlot::SetupAxisFormat(ImAxis_Y1, "$%.0f");
             PlotCandlestick(instrument, dates, opens, closes, lows, highs, count, tooltip, 0.25f, bullCol, bearCol);
             ImPlot::EndPlot();
@@ -195,8 +154,8 @@ public:
     void FetchData() override
     {
         time_t now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
-        time_t start_time = now - 7 * 24 * 60 * 60;
-        ws_client.FetchChartData("BTC-PERPETUAL", start_time * 1000, now * 1000, "60");
+        time_t start_time = now - 1 * 24 * 60 * 60;
+        ws_client.FetchChartData("BTC-PERPETUAL", start_time * 1000, now * 1000, "1");
         nlohmann::json chart_data_json = ws_client.GetChartData();
         chart_data = ChartData(chart_data_json, "BTC-PERPETUAL");
     }

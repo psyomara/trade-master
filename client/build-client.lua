@@ -9,12 +9,13 @@ files {"src/**.h", "src/**.cpp", "../external/glad/glad.c", "../external/imgui/b
 
 includedirs {"../external/imgui", "../external/spdlog/include", "../external/glfw/include", "../external",
              "../external/websocketcpp", "../external/boost", "../external/asio/asio/include",
-             "../external/json/include", "../external/openssl/include", "../external/implot"}
+             "../external/json/include", "../external/openssl/include", "../external/implot",
+              "../external/ta-lib/include"}
 
 libdirs {"../runtime"}
 
 links {"ImGui", "opengl32", "glfw3", "gdi32", "user32", "shell32", "libboost_system-vc143-mt-sgd-x64-1_88",
-       "libboost_filesystem-vc143-mt-sgd-x64-1_88", "libssl", "libcrypto"}
+       "libboost_filesystem-vc143-mt-sgd-x64-1_88", "libssl", "libcrypto", "ta-lib"}
 
 targetdir("../bin/" .. outputdir .. "/%{prj.name}")
 objdir("../bin-int/" .. outputdir .. "/%{prj.name}")

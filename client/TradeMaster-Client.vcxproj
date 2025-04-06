@@ -79,17 +79,17 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>IMGUI_DEFINE_MATH_OPERATORS;WL_PLATFORM_WINDOWS;WL_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>..\external\imgui;..\external\spdlog\include;..\external\glfw\include;..\external;..\external\websocketcpp;..\external\boost;..\external\asio\asio\include;..\external\json\include;..\external\openssl\include;..\external\implot;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\external\imgui;..\external\spdlog\include;..\external\glfw\include;..\external;..\external\websocketcpp;..\external\boost;..\external\asio\asio\include;..\external\json\include;..\external\openssl\include;..\external\implot;..\external\ta-lib\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
-      <AdditionalOptions>/EHsc /Zc:preprocessor /Zc:__cplusplus /utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/EHsc /Zc:preprocessor /Zc:__cplusplus /utf-8 /MDd %(AdditionalOptions)</AdditionalOptions>
       <ExternalWarningLevel>Level3</ExternalWarningLevel>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>ImGui.lib;opengl32.lib;glfw3.lib;gdi32.lib;user32.lib;shell32.lib;libboost_system-vc143-mt-sgd-x64-1_88.lib;libboost_filesystem-vc143-mt-sgd-x64-1_88.lib;libssl.lib;libcrypto.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ImGui.lib;opengl32.lib;glfw3.lib;gdi32.lib;user32.lib;shell32.lib;libboost_system-vc143-mt-sgd-x64-1_88.lib;libboost_filesystem-vc143-mt-sgd-x64-1_88.lib;libssl.lib;libcrypto.lib;ta-lib.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>..\runtime;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
@@ -98,7 +98,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>IMGUI_DEFINE_MATH_OPERATORS;WL_PLATFORM_WINDOWS;WL_RELEASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>..\external\imgui;..\external\spdlog\include;..\external\glfw\include;..\external;..\external\websocketcpp;..\external\boost;..\external\asio\asio\include;..\external\json\include;..\external\openssl\include;..\external\implot;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\external\imgui;..\external\spdlog\include;..\external\glfw\include;..\external;..\external\websocketcpp;..\external\boost;..\external\asio\asio\include;..\external\json\include;..\external\openssl\include;..\external\implot;..\external\ta-lib\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <Optimization>Full</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
@@ -106,7 +106,7 @@
       <MinimalRebuild>false</MinimalRebuild>
       <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
-      <AdditionalOptions>/EHsc /Zc:preprocessor /Zc:__cplusplus /utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/EHsc /Zc:preprocessor /Zc:__cplusplus /utf-8 /MDd %(AdditionalOptions)</AdditionalOptions>
       <ExternalWarningLevel>Level3</ExternalWarningLevel>
     </ClCompile>
     <Link>
@@ -114,7 +114,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <AdditionalDependencies>ImGui.lib;opengl32.lib;glfw3.lib;gdi32.lib;user32.lib;shell32.lib;libboost_system-vc143-mt-sgd-x64-1_88.lib;libboost_filesystem-vc143-mt-sgd-x64-1_88.lib;libssl.lib;libcrypto.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ImGui.lib;opengl32.lib;glfw3.lib;gdi32.lib;user32.lib;shell32.lib;libboost_system-vc143-mt-sgd-x64-1_88.lib;libboost_filesystem-vc143-mt-sgd-x64-1_88.lib;libssl.lib;libcrypto.lib;ta-lib.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>..\runtime;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
@@ -123,7 +123,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>IMGUI_DEFINE_MATH_OPERATORS;WL_PLATFORM_WINDOWS;WL_DIST;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>..\external\imgui;..\external\spdlog\include;..\external\glfw\include;..\external;..\external\websocketcpp;..\external\boost;..\external\asio\asio\include;..\external\json\include;..\external\openssl\include;..\external\implot;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\external\imgui;..\external\spdlog\include;..\external\glfw\include;..\external;..\external\websocketcpp;..\external\boost;..\external\asio\asio\include;..\external\json\include;..\external\openssl\include;..\external\implot;..\external\ta-lib\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DebugInformationFormat>None</DebugInformationFormat>
       <Optimization>Full</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
@@ -131,7 +131,7 @@
       <MinimalRebuild>false</MinimalRebuild>
       <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
-      <AdditionalOptions>/EHsc /Zc:preprocessor /Zc:__cplusplus /utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/EHsc /Zc:preprocessor /Zc:__cplusplus /utf-8 /MDd %(AdditionalOptions)</AdditionalOptions>
       <ExternalWarningLevel>Level3</ExternalWarningLevel>
     </ClCompile>
     <Link>
@@ -139,17 +139,20 @@
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <AdditionalDependencies>ImGui.lib;opengl32.lib;glfw3.lib;gdi32.lib;user32.lib;shell32.lib;libboost_system-vc143-mt-sgd-x64-1_88.lib;libboost_filesystem-vc143-mt-sgd-x64-1_88.lib;libssl.lib;libcrypto.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ImGui.lib;opengl32.lib;glfw3.lib;gdi32.lib;user32.lib;shell32.lib;libboost_system-vc143-mt-sgd-x64-1_88.lib;libboost_filesystem-vc143-mt-sgd-x64-1_88.lib;libssl.lib;libcrypto.lib;ta-lib.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>..\runtime;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="src\app\AppLayer.h" />
+    <ClInclude Include="src\backtesting\EmaCrossover.h" />
+    <ClInclude Include="src\common\BaseRenderer.h" />
+    <ClInclude Include="src\common\ChartDataStruct.h" />
+    <ClInclude Include="src\common\ControlPanel.h" />
     <ClInclude Include="src\network\WebSocketHandler.h" />
     <ClInclude Include="src\ui\AccountManagement\AccountSummary.h" />
     <ClInclude Include="src\ui\AccountManagement\Positions.h" />
-    <ClInclude Include="src\ui\BaseRenderer.h" />
-    <ClInclude Include="src\ui\ControlPanel.h" />
+    <ClInclude Include="src\ui\MarketData\BackTesting.h" />
     <ClInclude Include="src\ui\MarketData\BookSummary.h" />
     <ClInclude Include="src\ui\MarketData\ChartData.h" />
     <ClInclude Include="src\ui\Misc\About.h" />

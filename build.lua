@@ -6,7 +6,7 @@ startproject "TradeMaster-Client"
 
 -- Workspace-wide build options for MSVC
 filter "system:windows"
-buildoptions {"/EHsc", "/Zc:preprocessor", "/Zc:__cplusplus", "/utf-8"}
+buildoptions {"/EHsc", "/Zc:preprocessor", "/Zc:__cplusplus", "/utf-8", "/MDd"}
 
 defines {"IMGUI_DEFINE_MATH_OPERATORS"}
 
