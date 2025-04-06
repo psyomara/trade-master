@@ -164,6 +164,7 @@ public:
 
     void Render() override
     {
+        ImGui::SetNextWindowSizeConstraints(ImVec2(180, 0), ImVec2(300, FLT_MAX));
         ImGui::Begin("Open Orders", nullptr,
                      ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
 

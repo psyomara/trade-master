@@ -8,6 +8,7 @@
 #include "../../utils/layout/ThemeUI.h"
 #include "../../network/WebSocketHandler.h"
 #include "../../backtesting/EmaCrossover.h"
+#include "../../backtesting/Nebula.h"
 
 #define COLOR 1
 #define NO_COLOR 0
@@ -31,17 +32,19 @@ private:
 
     int selected_instrument = 0;
     int selected_strategy = 0;
-    int duration_in_days = 5;
-    int selected_interval = 11;
+    int duration_in_days = 180;
+    int selected_interval = 10;
 
     std::array<int, 4> prev_selection = {0, 0, 0, 0};
 
-    int short_ema = 2;
-    int long_ema = 4;
+    int short_ema = 7;
+    int long_ema = 12;
 
     const char *instruments[2] = {"BTC-PERPETUAL", "ETH-PERPETUAL"};
-    const char *strategies[4] = {"EMA Crossover", "RSI", "Mean Reversion", "Volatility Breakout"};
+    const char *strategies[5] = {"EMA Crossover", "Nebula", "RSI", "Mean Reversion", "Volatility Breakout"};
     const char *intervals[12] = {"1", "3", "5", "10", "15", "30", "60", "120", "180", "360", "720", "1D"};
+
+    std::array<double, 3> backtest_result = {0.0, 0.0, 0.0}; // initial investment, net profit, CAGR
 
     void RunEmaBacktest()
     {
@@ -53,7 +56,32 @@ private:
         if (current_state.load() == BacktestState::Idle || current_state.load() == BacktestState::Completed)
         {
             current_state.store(BacktestState::Running);
-            EmaCrossoverStrategy strategy(ws_client, short_ema, long_ema, instruments[selected_instrument], intervals[selected_interval]);
+            EmaCrossoverStrategy strategy(ws_client, short_ema, long_ema, instruments[selected_instrument], intervals[selected_interval], duration_in_days);
+            try
+            {
+                backtest_result = strategy.RunBacktest();
+                current_state.store(BacktestState::Completed);
+            }
+            catch (const std::exception &e)
+            {
+                std::cerr << "Error: " << e.what() << std::endl;
+                current_state.store(BacktestState::Error);
+            }
+        }
+    }
+
+    void RunNebulaBacktest()
+    {
+        FetchData();
+        while (!ws_client.IsBTChartDataReady())
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+        if (current_state.load() == BacktestState::Idle || current_state.load() == BacktestState::Completed)
+        {
+            current_state.store(BacktestState::Running);
+            std::cout << "Running Nebula backtest..." << std::endl;
+            Nebula strategy(ws_client, short_ema, long_ema, instruments[selected_instrument], intervals[selected_interval], duration_in_days);
             try
             {
                 strategy.RunBacktest();
@@ -105,8 +133,11 @@ public:
 
         ImGui::SeparatorText("Strategy Parameters");
 
-        if (selected_strategy == 0) // EMA Crossover
+        BacktestState state = current_state.load(std::memory_order_relaxed);
+
+        switch (selected_strategy)
         {
+        case 0: // EMA Crossover
             ImGui::SetNextItemWidth(80);
             ImGui::InputInt("Short EMA", &short_ema);
             if (short_ema < 1)
@@ -121,32 +152,57 @@ public:
                 long_ema = short_ema + 1;
 
             ImGui::Dummy(ImVec2(0.0f, 5.0f));
-            BacktestState state = current_state.load(std::memory_order_relaxed);
-            
-            if (state != BacktestState::Running) {
-                if (ImGui::Button("Start Backtest", ImVec2(150, 0))) {
+            if (state != BacktestState::Running)
+            {
+                if (ImGui::Button("Start Backtest", ImVec2(150, 0)))
+                {
                     RunEmaBacktest();
                 }
             }
-            
-            switch (state) {
-                case BacktestState::Running:
-                    ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.0f, 1.0f), "Backtest is running...");
-                    break;
-                case BacktestState::Completed:
-                    ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "Backtest completed successfully!");
-                    break;
-                case BacktestState::Error:
-                    ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "An error occurred during backtesting.");
-                    break;
-                default:
-                    break;
+
+            switch (state)
+            {
+            case BacktestState::Running:
+                ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.0f, 1.0f), "Backtest is running...");
+                break;
+            case BacktestState::Completed:
+            {
+                ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "Backtest completed successfully!");
+                ImGui::Separator();
+                ImGui::Text("Net Profit:");
+                ImVec4 health_color;
+                if (backtest_result[1] > 0.0)
+                    health_color = ImVec4(0.000f, 1.000f, 0.441f, 1.000f);
+                else
+                    health_color = ImVec4(0.853f, 0.050f, 0.310f, 1.000f);
+
+                ImGui::PushStyleColor(ImGuiCol_PlotHistogram, health_color);
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0, 0, 0, 1));
+                ImGui::ProgressBar(static_cast<float>(1),
+                                   ImVec2(-1, 0),
+                                   std::to_string(backtest_result[1]).c_str());
+                ImGui::PopStyleColor(2);
+
+                ImGui::Text("CAGR:");
+                ImGui::PushStyleColor(ImGuiCol_PlotHistogram, health_color);
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0, 0, 0, 1));
+                ImGui::ProgressBar(static_cast<float>(1),
+                                   ImVec2(-1, 0),
+                                   std::to_string(backtest_result[2]).c_str());
+                ImGui::PopStyleColor(2);
             }
-        }
-        else
-        {
+            break;
+            case BacktestState::Error:
+                ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "An error occurred during backtesting.");
+                break;
+            default:
+                break;
+            }
+            break;
+        default:
             ImGui::Spacing();
             ImGui::Text("Work in progress...");
+            break;
         }
 
         ImGui::End();

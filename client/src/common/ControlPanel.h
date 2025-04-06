@@ -14,6 +14,7 @@
 #include "../ui/MarketData/BookSummary.h"
 #include "../ui/MarketData/ChartData.h"
 #include "../ui/MarketData/BackTesting.h"
+#include "../ui/Misc/About.h"
 #include <bitset>
 
 class ControlPanel
@@ -33,6 +34,7 @@ public:
 
     void Render()
     {
+        ImGui::SetNextWindowSizeConstraints(ImVec2(180, 0), ImVec2(300, FLT_MAX));
         ImGui::Begin("Control Panel", nullptr,
                      ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
 
@@ -93,6 +95,9 @@ public:
         };
 
         ImGui::End();
+
+        About about;
+        about.Render();
     }
 
 private:
