@@ -111,7 +111,7 @@ public:
                 current_investment = shares * chart_data.close[i];
                 shares = 0.0;
             }
-            investments[i] = current_investment + shares * chart_data.close[i];
+            investments[i] = current_investment + shares * chart_data.close[i] - 100;
         }
         current_investment = shares * chart_data.close.back() + current_investment;
         shares = 0.0;

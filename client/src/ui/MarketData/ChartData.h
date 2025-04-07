@@ -40,6 +40,23 @@ private:
         double half_width = count > 1 ? (xs[1] - xs[0]) * width_percent : width_percent;
 
         // custom tool
+        if (ImPlot::IsPlotHovered())
+        {
+            ImPlotPoint mouse = ImPlot::GetPlotMousePos();
+            ImVec2 mouse_pos = ImPlot::PlotToPixels(mouse);
+
+            // Draw horizontal line
+            draw_list->AddLine(
+            ImVec2(ImPlot::GetPlotPos().x, mouse_pos.y),
+            ImVec2(ImPlot::GetPlotPos().x + ImPlot::GetPlotSize().x, mouse_pos.y),
+            IM_COL32(200, 200, 200, 128));
+
+            // Draw vertical line
+            draw_list->AddLine(
+            ImVec2(mouse_pos.x, ImPlot::GetPlotPos().y),
+            ImVec2(mouse_pos.x, ImPlot::GetPlotPos().y + ImPlot::GetPlotSize().y),
+            IM_COL32(200, 200, 200, 128));
+        }
         if (ImPlot::IsPlotHovered() && tooltip)
         {
             ImPlotPoint mouse = ImPlot::GetPlotMousePos();
@@ -100,7 +117,7 @@ private:
         }
     }
 
-    void PlotChart(ChartData &chart_data)
+    void PlotCandleStickChart(ChartData &chart_data)
     {
         const double *dates = chart_data.ticks.data();
         const double *opens = chart_data.open.data();
@@ -119,7 +136,7 @@ private:
             ImPlot::SetupAxesLimits(dates[0], dates[count - 1], chart_data.y_min, chart_data.y_max);
             ImPlot::SetupAxisScale(ImAxis_X1, ImPlotScale_Time);
             ImPlot::SetupAxisLimitsConstraints(ImAxis_X1, dates[0], dates[count - 1]);
-            ImPlot::SetupAxisZoomConstraints(ImAxis_X1, 1 * 60 * 24, static_cast<double>(dates[count - 1] - dates[0]));
+            ImPlot::SetupAxisZoomConstraints(ImAxis_X1, 720 * 60 * 24, static_cast<double>(dates[count - 1] - dates[0]));
             ImPlot::SetupAxisFormat(ImAxis_Y1, "$%.0f");
             PlotCandlestick(instrument, dates, opens, closes, lows, highs, count, tooltip, 0.25f, bullCol, bearCol);
             ImPlot::EndPlot();
@@ -154,8 +171,8 @@ public:
     void FetchData() override
     {
         time_t now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
-        time_t start_time = now - 1 * 24 * 60 * 60;
-        ws_client.FetchChartData("BTC-PERPETUAL", start_time * 1000, now * 1000, "1");
+        time_t start_time = now - 180 * 24 * 60 * 60;
+        ws_client.FetchChartData("BTC-PERPETUAL", start_time * 1000, now * 1000, "720");
         nlohmann::json chart_data_json = ws_client.GetChartData();
         chart_data = ChartData(chart_data_json, "BTC-PERPETUAL");
     }
@@ -172,7 +189,8 @@ public:
             ImGui::End();
             return;
         }
-        PlotChart(chart_data);
+
+        PlotCandleStickChart(chart_data);
 
         if (ShouldAutoRefresh())
         {

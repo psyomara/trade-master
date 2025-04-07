@@ -37,8 +37,8 @@ private:
 
     std::array<int, 4> prev_selection = {0, 0, 0, 0};
 
-    int short_ema = 7;
-    int long_ema = 14;
+    int short_ema = 10;
+    int long_ema = 21;
     int rsi_period = 14;
 
     const char *instruments[2] = {"BTC-PERPETUAL", "ETH-PERPETUAL"};
@@ -82,8 +82,8 @@ private:
         if (current_state.load() == BacktestState::Idle || current_state.load() == BacktestState::Completed)
         {
             current_state.store(BacktestState::Running);
-            Nebula strategy(ws_client, short_ema, long_ema, instruments[selected_instrument], intervals[selected_interval], 
-                duration_in_days, rsi_period);
+            Nebula strategy(ws_client, short_ema, long_ema, instruments[selected_instrument], intervals[selected_interval],
+                            duration_in_days, rsi_period);
             try
             {
                 backtest_result = strategy.RunBacktest();
@@ -309,6 +309,22 @@ public:
         }
 
         ImGui::End();
+
+        BacktestState status = current_state.load(std::memory_order_relaxed);
+        if (status == BacktestState::Completed && !backtest_investments.empty())
+        {
+            ImGui::Begin("Backtest Investments Chart", nullptr, ImGuiWindowFlags_NoCollapse);
+            if (ImPlot::BeginPlot("Backtest Investments", ImVec2(-1, -1), ImPlotFlags_Crosshairs))
+            {
+                ImPlot::SetupAxes(nullptr, nullptr, 0, ImPlotAxisFlags_AutoFit | ImPlotAxisFlags_RangeFit);
+                ImPlot::SetupAxisFormat(ImAxis_Y1, "%.0f%%");
+                ImPlot::SetupAxisLimitsConstraints(ImAxis_X1, 0, backtest_investments.size());
+                ImPlot::SetupAxesLimits(0, backtest_investments.size(), 0, *std::max_element(backtest_investments.begin(), backtest_investments.end()) * 1.1);
+                ImPlot::PlotLine("Investments", backtest_investments.data(), backtest_investments.size());
+                ImPlot::EndPlot();
+            }
+            ImGui::End();
+        }
     }
 
     std::string tabName() override
