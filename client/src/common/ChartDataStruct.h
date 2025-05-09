@@ -11,6 +11,7 @@ public:
     std::vector<double> high;
     std::vector<double> low;
     std::vector<double> close;
+    std::vector<double> volume;
     std::string instrument;
 
     uint32_t y_min;
@@ -30,6 +31,8 @@ public:
             low = data["low"].get<std::vector<double>>();
         if (data.contains("close") && data["close"].is_array())
             close = data["close"].get<std::vector<double>>();
+        if (data.contains("volume") && data["volume"].is_array())
+            volume = data["volume"].get<std::vector<double>>();
 
         if (low.size() > 0 && high.size() > 0)
         {

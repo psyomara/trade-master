@@ -184,8 +184,7 @@ public:
 
     void Render() override
     {
-        ImGui::Begin("Instrument Summary", nullptr,
-                     ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
+        ImGui::Begin("Instrument Summary", nullptr, ImGuiWindowFlags_AlwaysAutoResize );
 
         ImGui::BeginTabBar("#BookSummaryTabBar");
         if (ImGui::BeginTabItem("BTC"))

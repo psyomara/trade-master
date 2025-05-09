@@ -9,29 +9,22 @@
 #include <implot.h>
 #include <implot_internal.h>
 
+#include <algorithm>
+
 class ChartDataRenderer : public BaseRenderer
 {
 private:
     WebSocketHandler &ws_client;
     static constexpr int REFRESH_INTERVAL = 60;
+    static constexpr int interval = 720;
     std::chrono::system_clock::time_point last_refresh;
     ChartData chart_data;
 
-    // ImPlot Candlestick Plot Functions
-    template <typename T>
-    int BinarySearch(const T *arr, int l, int r, T x)
-    {
-        if (r >= l)
-        {
-            int mid = l + (r - l) / 2;
-            if (arr[mid] == x)
-                return mid;
-            if (arr[mid] > x)
-                return BinarySearch(arr, l, mid - 1, x);
-            return BinarySearch(arr, mid + 1, r, x);
-        }
-        return -1;
-    }
+    int debug_count = 0;
+
+    const char *instruments[2] = {"BTC-PERPETUAL", "ETH-PERPETUAL"};
+    int selected_instrument = 0;
+
     void PlotCandlestick(const char *label_id, const double *xs, const double *opens, const double *closes, const double *lows, const double *highs, int count, bool tooltip, float width_percent, ImVec4 bullCol, ImVec4 bearCol)
     {
         // get ImGui window DrawList
@@ -47,15 +40,15 @@ private:
 
             // Draw horizontal line
             draw_list->AddLine(
-            ImVec2(ImPlot::GetPlotPos().x, mouse_pos.y),
-            ImVec2(ImPlot::GetPlotPos().x + ImPlot::GetPlotSize().x, mouse_pos.y),
-            IM_COL32(200, 200, 200, 128));
+                ImVec2(ImPlot::GetPlotPos().x, mouse_pos.y),
+                ImVec2(ImPlot::GetPlotPos().x + ImPlot::GetPlotSize().x, mouse_pos.y),
+                IM_COL32(200, 200, 200, 128));
 
             // Draw vertical line
             draw_list->AddLine(
-            ImVec2(mouse_pos.x, ImPlot::GetPlotPos().y),
-            ImVec2(mouse_pos.x, ImPlot::GetPlotPos().y + ImPlot::GetPlotSize().y),
-            IM_COL32(200, 200, 200, 128));
+                ImVec2(mouse_pos.x, ImPlot::GetPlotPos().y),
+                ImVec2(mouse_pos.x, ImPlot::GetPlotPos().y + ImPlot::GetPlotSize().y),
+                IM_COL32(200, 200, 200, 128));
         }
         if (ImPlot::IsPlotHovered() && tooltip)
         {
@@ -69,7 +62,9 @@ private:
             draw_list->AddRectFilled(ImVec2(tool_l, tool_t), ImVec2(tool_r, tool_b), IM_COL32(128, 128, 128, 64));
             ImPlot::PopPlotClipRect();
             // find mouse location index
-            int idx = BinarySearch(xs, 0, count - 1, mouse.x);
+            int idx = std::lower_bound(xs, xs + count, mouse.x) - xs;
+            if (idx >= count || xs[idx] != mouse.x)
+                idx = -1;
             // render tool tip (won't be affected by plot clip rect)
             if (idx != -1)
             {
@@ -172,25 +167,39 @@ public:
     {
         time_t now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
         time_t start_time = now - 180 * 24 * 60 * 60;
-        ws_client.FetchChartData("BTC-PERPETUAL", start_time * 1000, now * 1000, "720");
+        ws_client.FetchChartData(instruments[selected_instrument], start_time * 1000, now * 1000, std::to_string(interval));
         nlohmann::json chart_data_json = ws_client.GetChartData();
-        chart_data = ChartData(chart_data_json, "BTC-PERPETUAL");
+        chart_data = ChartData(chart_data_json, instruments[selected_instrument]);
+        debug_count++;
     }
 
     void Render() override
     {
-        ImGui::Begin("Chart Data", nullptr, ImGuiWindowFlags_NoTitleBar);
+        ImGui::Begin("Chart Data", nullptr);
 
-        if (chart_data.ticks.empty())
+        // show debug_count
+        ImGui::Text("Debug Count: %d", debug_count);
+
+        ImGui::SetNextItemWidth(150);
+        if (ImGui::Combo("##Instrument", &selected_instrument, instruments, IM_ARRAYSIZE(instruments)))
         {
             FetchData();
             last_refresh = std::chrono::system_clock::now();
-            ImGui::Text("No data available");
-            ImGui::End();
-            return;
         }
+        ImGui::SameLine();
 
-        PlotCandleStickChart(chart_data);
+        ImGui::PushFont(g_iconsFont);
+        if (ImGui::Button("Z"))
+        {
+            FetchData();
+            last_refresh = std::chrono::system_clock::now();
+        }
+        ImGui::PopFont();
+
+        if (chart_data.ticks.empty())
+            ImGui::Text("No data available");
+        else
+            PlotCandleStickChart(chart_data);
 
         if (ShouldAutoRefresh())
         {
@@ -202,9 +211,4 @@ public:
     }
 
     std::string tabName() override { return "Chart Data"; }
-    std::vector<double> ticks;
-    std::vector<double> open;
-    std::vector<double> high;
-    std::vector<double> low;
-    std::vector<double> close;
 };

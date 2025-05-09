@@ -226,7 +226,7 @@ public:
             RenderLastUpdateTime(ws_client.GetPositionsReqTime());
         }
         else
-            ImGui::TextDisabled("Loading data...");
+            ImGui::TextDisabled("No data available.");
 
         ImGui::End();
 
